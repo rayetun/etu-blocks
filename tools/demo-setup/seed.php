@@ -901,8 +901,9 @@ $etublocks_hero = array(
 	'eyebrow'           => $etublocks_eyebrow,
 	'heading'           => 'Build pages everyone can use.',
 	'text'              => $etublocks_hero_text,
-	'primaryText'       => 'Explore the blocks',
-	'primaryUrl'        => '#features',
+	// The public site leads with the download; the Live Preview is already in WordPress.
+	'primaryText'       => $etublocks_public ? 'Get Etu Blocks free' : 'Explore the blocks',
+	'primaryUrl'        => $etublocks_public ? 'https://wordpress.org/plugins/etu-blocks/' : '#features',
 	'secondaryText'     => $etublocks_edit_text,
 	'secondaryUrl'      => $etublocks_edit_url,
 	'bgColor'           => ETUBLOCKS_DEMO_INK,
@@ -1154,7 +1155,10 @@ $etublocks_content .= etublocks_demo_section(
 		'center',
 		array( '44%', '56%' )
 	),
-	array( 'bg' => '#ffffff' )
+	array(
+		'bg'     => '#ffffff',
+		'anchor' => 'interactive',
+	)
 );
 
 /* -------------------------------------------------------------------------
@@ -2032,8 +2036,9 @@ $etublocks_content .= etublocks_demo_section(
 		)
 	),
 	array(
-		'bg'    => ETUBLOCKS_DEMO_TINT,
-		'width' => '920px',
+		'bg'     => ETUBLOCKS_DEMO_TINT,
+		'width'  => '920px',
+		'anchor' => 'blocks',
 	)
 );
 
@@ -2135,7 +2140,10 @@ $etublocks_content .= etublocks_demo_section(
 		),
 		'820px'
 	),
-	array( 'bg' => ETUBLOCKS_DEMO_TINT )
+	array(
+		'bg'     => ETUBLOCKS_DEMO_TINT,
+		'anchor' => 'faq',
+	)
 );
 
 /* -------------------------------------------------------------------------
@@ -2262,6 +2270,174 @@ if ( $etublocks_user_id ) {
 			'_modified'      => gmdate( 'Y-m-d\TH:i:s.v\Z' ),
 		)
 	);
+}
+
+/* -------------------------------------------------------------------------
+ * Site header and footer: logo, a menu of section links, a download button.
+ * Only when the theme's own header and footer are still untouched, so a site
+ * owner's custom header is never replaced.
+ * ---------------------------------------------------------------------- */
+$etublocks_theme = get_stylesheet();
+$etublocks_parts = array();
+foreach ( array( 'header', 'footer' ) as $etublocks_area ) {
+	$etublocks_part = function_exists( 'get_block_template' ) ? get_block_template( $etublocks_theme . '//' . $etublocks_area, 'wp_template_part' ) : null;
+	if ( $etublocks_part && 'theme' === $etublocks_part->source ) {
+		$etublocks_parts[] = $etublocks_area;
+	}
+}
+
+if ( $etublocks_parts ) {
+	$etublocks_home  = set_url_scheme( home_url( '/' ), 'https' );
+	$etublocks_wporg = 'https://wordpress.org/plugins/etu-blocks/';
+
+	// Logo and site icon: the plugin icon.
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	foreach ( array( 'https://ps.w.org/etu-blocks/assets/icon-256x256.png', 'https://raw.githubusercontent.com/rayetun/etu-blocks/main/.wordpress-org/icon-256x256.png' ) as $etublocks_icon_src ) {
+		$etublocks_tmp = download_url( $etublocks_icon_src, 20 );
+		if ( is_wp_error( $etublocks_tmp ) ) {
+			continue;
+		}
+		$etublocks_icon_id = media_handle_sideload(
+			array(
+				'name'     => 'etu-blocks-icon.png',
+				'tmp_name' => $etublocks_tmp,
+			),
+			0,
+			'Etu Blocks'
+		);
+		if ( is_wp_error( $etublocks_icon_id ) ) {
+			@unlink( $etublocks_tmp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Temp file.
+			continue;
+		}
+		update_option( 'site_logo', (int) $etublocks_icon_id );
+		update_option( 'site_icon', (int) $etublocks_icon_id );
+		break;
+	}
+	// No logo, no empty slot: the logo block renders nothing without one.
+
+	// The menu: links to sections of the landing page.
+	$etublocks_links = '';
+	foreach ( array( 'Blocks' => '#blocks', 'Interactive' => '#interactive', 'Media' => '#media', 'FAQ' => '#faq' ) as $etublocks_label => $etublocks_hash ) {
+		$etublocks_links .= '<!-- wp:navigation-link ' . serialize_block_attributes(
+			array(
+				'label'          => $etublocks_label,
+				'url'            => $etublocks_home . $etublocks_hash,
+				'kind'           => 'custom',
+				'isTopLevelLink' => true,
+			)
+		) . ' /-->';
+	}
+	$etublocks_nav_id = wp_insert_post(
+		array(
+			'post_type'    => 'wp_navigation',
+			'post_status'  => 'publish',
+			'post_title'   => 'Etu Blocks demo',
+			'post_content' => wp_slash( $etublocks_links ),
+		)
+	);
+	$etublocks_nav_ref = ( $etublocks_nav_id && ! is_wp_error( $etublocks_nav_id ) ) ? '"ref":' . (int) $etublocks_nav_id . ',' : '';
+
+	// The public site sends visitors to the Live Preview; the Live Preview
+	// already is the editor, so it points to the public demo instead.
+	$etublocks_link2 = $etublocks_public
+		? array( 'Try it in the editor', $etublocks_try_url )
+		: array( 'See the live demo', 'https://etu-blocks.rayetun.com/' );
+
+	// Markup serialized by the block editor (core blocks only), so it stays valid.
+	$etublocks_markup = array(
+		'header' => <<<'HTML'
+<!-- wp:group {"align":"full","layout":{"type":"default"}} -->
+<div class="wp-block-group alignfull"><!-- wp:group {"layout":{"type":"constrained"}} -->
+<div class="wp-block-group"><!-- wp:group {"align":"wide","style":{"spacing":{"padding":{"top":"var:preset|spacing|30","bottom":"var:preset|spacing|30"}}},"layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between"}} -->
+<div class="wp-block-group alignwide" style="padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)"><!-- wp:group {"style":{"spacing":{"blockGap":"10px"}},"layout":{"type":"flex","flexWrap":"nowrap"}} -->
+<div class="wp-block-group"><!-- wp:site-logo {"width":34,"isLink":false} /-->
+<!-- wp:site-title {"level":0} /--></div>
+<!-- /wp:group -->
+<!-- wp:group {"style":{"spacing":{"blockGap":"28px"}},"layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"right"}} -->
+<div class="wp-block-group"><!-- wp:navigation {%NAV_REF%"overlayBackgroundColor":"base","overlayTextColor":"contrast","layout":{"type":"flex","justifyContent":"right","flexWrap":"wrap"}} /-->
+<!-- wp:buttons -->
+<div class="wp-block-buttons"><!-- wp:button {"style":{"color":{"background":"#635bff","text":"#ffffff"},"typography":{"fontSize":"15px","fontWeight":"600"},"spacing":{"padding":{"top":"10px","bottom":"10px","left":"18px","right":"18px"}}}} -->
+<div class="wp-block-button"><a class="wp-block-button__link has-text-color has-background has-custom-font-size wp-element-button" href="{{WPORG}}" style="color:#ffffff;background-color:#635bff;padding-top:10px;padding-right:18px;padding-bottom:10px;padding-left:18px;font-size:15px;font-weight:600">Download free</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+HTML
+		,
+		'footer' => <<<'HTML'
+<!-- wp:group {"align":"full","style":{"color":{"background":"#0f0c29","text":"#c7c4f0"},"elements":{"link":{"color":{"text":"#ffffff"}}},"spacing":{"padding":{"top":"64px","bottom":"40px","left":"24px","right":"24px"},"margin":{"top":"0"}},"typography":{"fontSize":"16px"}},"layout":{"type":"constrained","contentSize":"1180px"}} -->
+<div class="wp-block-group alignfull has-text-color has-background has-link-color" style="color:#c7c4f0;background-color:#0f0c29;margin-top:0;padding-top:64px;padding-right:24px;padding-bottom:40px;padding-left:24px;font-size:16px"><!-- wp:columns {"verticalAlignment":"top"} -->
+<div class="wp-block-columns are-vertically-aligned-top"><!-- wp:column {"width":"45%"} -->
+<div class="wp-block-column" style="flex-basis:45%"><!-- wp:group {"style":{"spacing":{"blockGap":"10px"}},"layout":{"type":"flex","flexWrap":"nowrap"}} -->
+<div class="wp-block-group"><!-- wp:site-logo {"width":40,"isLink":false} /-->
+<!-- wp:paragraph {"style":{"color":{"text":"#ffffff"},"typography":{"fontSize":"22px"}}} -->
+<p class="has-text-color" style="color:#ffffff;font-size:22px"><strong>Etu Blocks</strong></p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:paragraph -->
+<p>Accessible, interactive page builder blocks for the block editor. Built to WCAG 2.2 AA. Free, in full.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"width":"55%"} -->
+<div class="wp-block-column" style="flex-basis:55%"><!-- wp:group {"style":{"spacing":{"blockGap":"28px"}},"layout":{"type":"flex","flexWrap":"wrap","justifyContent":"right"}} -->
+<div class="wp-block-group"><!-- wp:paragraph -->
+<p><a href="{{WPORG}}">Get the plugin</a></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><a href="{{LINK2_URL}}">{{LINK2_TEXT}}</a></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><a href="https://wordpress.org/support/plugin/etu-blocks/">Support forum</a></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><a href="https://github.com/rayetun/etu-blocks">Source on GitHub</a></p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns -->
+
+<!-- wp:separator {"className":"is-style-wide","style":{"color":{"background":"#2a2550"},"spacing":{"margin":{"top":"40px","bottom":"24px"}}}} -->
+<hr class="wp-block-separator has-text-color has-alpha-channel-opacity has-background is-style-wide" style="margin-top:40px;margin-bottom:24px;background-color:#2a2550;color:#2a2550"/>
+<!-- /wp:separator -->
+
+<!-- wp:paragraph {"style":{"typography":{"fontSize":"14px"}}} -->
+<p style="font-size:14px">Every page on this site is built with Etu Blocks and WordPress. Photos from the WordPress Photo Directory (CC0). The people and reviews shown are fictional samples.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+HTML
+		,
+	);
+	$etublocks_fill = array(
+		'%NAV_REF%'      => $etublocks_nav_ref,
+		'{{WPORG}}'      => esc_url( $etublocks_wporg ),
+		'{{LINK2_URL}}'  => esc_url( $etublocks_link2[1] ),
+		'{{LINK2_TEXT}}' => esc_html( $etublocks_link2[0] ),
+	);
+
+	foreach ( $etublocks_parts as $etublocks_area ) {
+		$etublocks_part_id = wp_insert_post(
+			array(
+				'post_type'    => 'wp_template_part',
+				'post_status'  => 'publish',
+				'post_name'    => $etublocks_area,
+				'post_title'   => ucfirst( $etublocks_area ),
+				'post_content' => wp_slash( strtr( $etublocks_markup[ $etublocks_area ], $etublocks_fill ) ),
+			)
+		);
+		if ( $etublocks_part_id && ! is_wp_error( $etublocks_part_id ) ) {
+			wp_set_object_terms( $etublocks_part_id, $etublocks_theme, 'wp_theme' );
+			wp_set_object_terms( $etublocks_part_id, $etublocks_area, 'wp_template_part_area' );
+		}
+	}
 }
 
 // Clear any generated-CSS cache so the first paint uses these attributes.
