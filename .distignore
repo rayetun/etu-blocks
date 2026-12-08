@@ -21,6 +21,8 @@ README.md
 .stylelintrc
 /node_modules
 /tools
+/design
+/screenshots
 /.wordpress-org
 package-lock.json
 composer.json

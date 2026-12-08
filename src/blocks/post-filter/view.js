@@ -66,10 +66,13 @@ async function run( root, ctx, page, append ) {
 		ctx.pages = data.pages;
 		ctx.total = data.total;
 		ctx.hasMore = data.page < data.pages;
-		ctx.statusText = ( ctx.statusTemplate || '%s' ).replace(
-			'%s',
-			Number( data.total ).toLocaleString()
-		);
+		// The server words the count with the right plural ("1 result").
+		ctx.statusText =
+			data.status ||
+			( ctx.statusTemplate || '%s' ).replace(
+				'%s',
+				Number( data.total ).toLocaleString()
+			);
 
 		// Move focus to the first newly appended card so keyboard users land there.
 		if ( append && list && list.children[ before ] ) {

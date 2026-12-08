@@ -38,7 +38,29 @@ class Blocks {
 	 */
 	public static function init(): void {
 		add_filter( 'block_categories_all', [ __CLASS__, 'register_category' ], 10, 1 );
+		add_filter( 'block_type_metadata', [ __CLASS__, 'version_assets' ] );
 		add_action( 'init', [ __CLASS__, 'register_blocks' ] );
+	}
+
+	/**
+	 * Version our blocks' assets with the plugin version.
+	 *
+	 * WordPress adds a block's block.json `version` to its stylesheet URLs as
+	 * `?ver=`. Ours never changed between releases, so browsers kept serving
+	 * the old CSS after an update. Only blocks loaded from this plugin's own
+	 * folder are touched, so an add-on keeps its own versions.
+	 *
+	 * @param array<string, mixed> $metadata Parsed block.json.
+	 * @return array<string, mixed>
+	 */
+	public static function version_assets( $metadata ) {
+		if ( ! is_array( $metadata ) || empty( $metadata['file'] ) ) {
+			return $metadata;
+		}
+		if ( 0 === strpos( wp_normalize_path( (string) $metadata['file'] ), wp_normalize_path( ETUBLOCKS_DIR ) ) ) {
+			$metadata['version'] = ETUBLOCKS_VERSION;
+		}
+		return $metadata;
 	}
 
 	/**

@@ -95,9 +95,11 @@ if ( ! $base_url ) {
 }
 $next_url = add_query_arg( array_merge( array( 'etu_s' => $active_s ), $active_terms, array( 'etu_page' => $page + 1 ) ), $base_url );
 
+// The count is worded on the server ("1 result", "6 results"); the REST route
+// sends the same wording after each filter. The template is only a fallback.
 /* translators: %s: number of matching posts. */
 $status_template = __( '%s results', 'etu-blocks' );
-$status_initial  = sprintf( $status_template, number_format_i18n( $found ) );
+$status_initial  = Post_Filter::status_text( (int) $found );
 
 $context = wp_interactivity_data_wp_context(
 	array(

@@ -6,3 +6,6 @@ Thumbs.db
 
 # build/ is committed so the WordPress.org SVN deploy ships the compiled runtime
 # without a CI build step. Regenerate it with `npm run build`.
+
+# Raw listing-screenshot captures (regenerate with the capture kit).
+/screenshots/

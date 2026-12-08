@@ -5,7 +5,7 @@ Tags:              page builder, blocks, gutenberg blocks, block editor, accessi
 Requires at least: 6.7
 Tested up to:      7.1
 Requires PHP:      7.4
-Stable tag:        1.0.2
+Stable tag:        1.0.3
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -145,18 +145,29 @@ Post in the [WordPress.org support forum](https://wordpress.org/support/plugin/e
 
 == Screenshots ==
 
-1. Dashboard — search, filter by type, enable/disable per block with usage counts and a light/dark toggle.
-2. Post Filter — live search + taxonomy filter over a responsive card grid, with the Overlay preset.
-3. Post Grid — masonry, carousel, and premium card presets (Elevated, Bordered, Minimal, Overlay).
-4. Video Popup — the privacy-first facade before load, and the accessible dialog after.
-5. Google Map — the click-to-load facade with the info card and directions button.
-6. Before / After — the image comparison slider with keyboard focus on the handle.
-7. Modal / Popup — the accessible dialog with focus trap, Esc-to-close, and backdrop dismiss.
-8. Tabs — the ARIA Tabs pattern with roving keyboard focus.
-9. Pricing Table — plan cards with the monthly / annual radio toggle.
-10. Data Table — sortable columns, live search, sticky header, and responsive stacking.
+1. The live demo, a complete landing page built only with Etu Blocks. Try it at etu-blocks.rayetun.com.
+2. Design in the block editor: presets, layout, colours and spacing in the sidebar, with a live preview.
+3. Modal / Popup: focus moves into the dialog and stays there; Esc closes it and returns focus.
+4. Video Popup and Google Map show a local preview and contact YouTube or Google only after a click.
+5. Every block is responsive, with per-device sizes and spacing.
+6. Before / After: the comparison slider is a real range input, so it works with the arrow keys.
+7. Slides: a carousel for images, testimonials or any other blocks.
+8. Pricing Table with a monthly / yearly switch, a featured plan and a Countdown.
+9. Comparison Table: ticks and crosses carry text for screen readers, with a highlighted column.
+10. Post Grid and Taxonomy show your posts and categories as cards, a masonry grid or a carousel.
+11. Post Filter: live search and category filters that update the results in place.
+12. Data Table with sortable columns, live search and a sticky header.
+13. FAQ accordion and Tabs, following the WAI-ARIA patterns.
+14. Team Member, Progress Bar and Timeline blocks.
+15. All 29 blocks in their own Etu Blocks category in the inserter.
+16. The Etu Blocks dashboard: search, filter and turn off any block you do not need, in a light or dark theme.
 
 == Changelog ==
+
+= 1.0.3 =
+* Fix: Block stylesheets are now versioned with the plugin version, so browsers and caches load the new CSS after an update instead of keeping the old styles.
+* Fix: Post Filter says "1 result" instead of "1 results", and the count uses the correct plural form in every language.
+* Docs: New screenshots, taken from the live demo.
 
 = 1.0.2 =
 
@@ -201,6 +212,9 @@ Initial release. 29 accessible blocks, powered by the WordPress Interactivity AP
 * New: Privacy-first facades for Google Maps and Video Popup — no third-party request until the visitor opts in.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Makes sure your visitors get the latest block styles after an update. Recommended for everyone.
 
 = 1.0.2 =
 Accessibility, privacy and layout fixes. Video Popup no longer fetches YouTube thumbnails before play: add a poster image if you relied on them.

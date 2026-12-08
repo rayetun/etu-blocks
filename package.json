@@ -1,6 +1,6 @@
 {
 	"name": "etu-blocks",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"description": "Accessible Blocks & Page Builder for the WordPress block editor.",
 	"private": true,
 	"license": "GPL-2.0-or-later",

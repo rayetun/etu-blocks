@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Listing screenshots</title>
+<style>
+	/*
+	 * WordPress.org listing screenshots, all designed at one size and rendered
+	 * one per hash: screenshots.html#1, #2 ...
+	 *
+	 *   node render.js "design/screenshots.html#1" .wordpress-org/screenshot-1.png 1600 1000 1
+	 *
+	 * Etu Blocks: the banner's indigo and violet, Space Grotesk headlines and
+	 * Inter text (design/fonts/, OFL). Raw captures live in
+	 * screenshots/listing/ (gitignored): front-end shots from the public demo
+	 * at etu-blocks.rayetun.com, admin shots from the Live Preview blueprint.
+	 * A "|" in a title starts the violet second line, as on the banner.
+	 *
+	 * Wide screens get the words above and a window that runs off the bottom
+	 * edge. Tall screens and phones get the words on the left.
+	 */
+	@font-face {
+		font-family: "Display";
+		src: url("fonts/Display.woff2") format("woff2");
+		font-weight: 100 900;
+	}
+
+	@font-face {
+		font-family: "Text";
+		src: url("fonts/Text.woff2") format("woff2");
+		font-weight: 100 900;
+	}
+
+	:root {
+		/* The banner's palette. Backgrounds take turns between these. */
+		--deep: #13102f;   /* dark background (body.dark), the banner's field */
+		--ink: #15123a;    /* text on light backgrounds */
+		--soft: #eceaff;   /* default light background */
+		--alt1: #dcd8ff;
+		--alt2: #f6f5ff;
+		--alt3: #c9c3ff;
+		--alt4: #1f1b55;   /* a second dark, for "dark: true, bg: 'alt4'" */
+		--on-dark: #b8b2f5; /* the line under the headline on dark */
+		--accent: #6a5df4;  /* the violet second line */
+		--accent-dark: #8f84ff;
+	}
+
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+
+	html, body { width: 1600px; height: 1000px; overflow: hidden; }
+
+	body {
+		position: relative;
+		background: var(--bg, var(--soft));
+		color: var(--fg, var(--ink));
+		font-family: "Text", system-ui, sans-serif;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	body.dark { --bg: var(--deep); --fg: #fff; --sub: var(--on-dark); --shadow: rgba(0, 0, 0, 0.45); }
+
+	/* --------------------------------------------------------------- Words */
+	.words { position: absolute; left: 96px; }
+
+	.words h1 {
+		font-family: "Display", system-ui, sans-serif;
+		font-size: 62px;
+		font-weight: 600;
+		line-height: 1.04;
+		letter-spacing: -0.012em;
+		text-wrap: balance;
+	}
+
+	.words h1 .hl { display: block; color: var(--accent); }
+	body.dark .words h1 .hl { color: var(--accent-dark); }
+
+	/* The banner's faint dot grid, on dark backgrounds only. */
+	body.dark::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background-image: radial-gradient(rgba(184, 178, 245, 0.14) 1px, transparent 1.4px);
+		background-size: 28px 28px;
+		-webkit-mask-image: linear-gradient(120deg, #000 0%, transparent 55%);
+		mask-image: linear-gradient(120deg, #000 0%, transparent 55%);
+	}
+
+	.words p {
+		margin-top: 18px;
+		font-size: 25px;
+		line-height: 1.42;
+		color: var(--sub, var(--ink));
+		opacity: var(--sub-opacity, 0.82);
+		text-wrap: pretty;
+	}
+
+	body.dark .words p { --sub-opacity: 1; }
+
+	.wide .words { top: 78px; width: 1100px; }
+	.wide .words p { max-width: 860px; }
+
+	.split .words { top: 50%; transform: translateY(-50%); width: 500px; }
+
+	/* -------------------------------------------------------------- Window */
+	.win {
+		position: absolute;
+		background: #fff;
+		border-radius: 16px 16px 0 0;
+		overflow: hidden;
+		box-shadow:
+			0 0 0 1px rgba(21, 18, 58, 0.1),
+			0 40px 90px -30px var(--shadow, rgba(21, 18, 58, 0.45));
+	}
+
+	.win__bar {
+		height: 46px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: #efeefa;
+		border-bottom: 1px solid #dddbf0;
+	}
+
+	.win__url {
+		min-width: 380px;
+		padding: 6px 20px;
+		border-radius: 999px;
+		background: #fff;
+		color: #4b4775;
+		font-size: 15px;
+		text-align: center;
+	}
+
+	/* --------------------------------------------------------------- Phone */
+	.phone {
+		position: absolute;
+		padding: 12px;
+		border-radius: 54px;
+		background: #0d0b24;
+		box-shadow:
+			0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+			0 40px 80px -24px var(--shadow, rgba(21, 18, 58, 0.5));
+	}
+
+	.phone .view { border-radius: 42px; }
+
+	/* ---------------------------------------------------------------- View */
+	.view { position: relative; overflow: hidden; background: #fff; }
+	.view img { position: absolute; display: block; max-width: none; }
+
+	/* A piece of the screen laid on top, to show what the window cannot fit. */
+	.card {
+		border-radius: 14px;
+		box-shadow:
+			0 0 0 1px rgba(21, 18, 58, 0.12),
+			0 30px 70px -20px var(--shadow, rgba(21, 18, 58, 0.5));
+	}
+</style>
+</head>
+<body>
+<div class="words"><h1></h1><p></p></div>
+<script>
+	window.__ready = false; // render.js waits for true.
+
+	// Raw captures from capture.js, and the deviceScaleFactor they were taken
+	// at. Every size and crop below is in CSS pixels of the capture.
+	const SRC = '../screenshots/listing/';
+	const SCALE = 2;
+
+	// The address in each window's bar: the author's own domain, never a
+	// made-up one. Paths are only illustrations.
+	const SITE = 'etu-blocks.rayetun.com';
+
+	/*
+	 * One entry per screenshot, in the readme's caption order.
+	 *   layout  'wide'  words above, the window full width, running off the bottom.
+	 *           'split' words on the left; place the window, phones and cards yourself.
+	 *   dark    true for the dark background; bg picks another token: 'alt1'...
+	 *   win     { src, url, crop: { x, y, w }, left, top, width, height }  (left/top/width: split only;
+	 *           height: optional, a floating window instead of one that runs off the bottom)
+	 *   phones  [ { src, left, top } ]  a 390px-wide mobile capture, shown at 316px
+	 *   cards   [ { src, crop: { x, y, w, h }, left, top, width } ]  a piece of a screen, lifted out
+	 */
+	const SHOTS = [
+		// 1
+		{ layout: 'wide', dark: true,
+			title: 'Build rich, interactive pages|that everyone can use.',
+			text: '29 free blocks for the block editor, on the Interactivity API and built to WCAG 2.2 AA. This demo page is made with nothing else.',
+			win: { src: 'hero', url: SITE, crop: { x: 0, y: 0 } } },
+		// 2
+		{ layout: 'wide', bg: 'soft',
+			title: 'Design it in the editor you already use.',
+			text: 'Presets, layout, colours and spacing in the sidebar, with a live preview. No shortcodes and no separate builder.',
+			win: { src: 'editor', url: SITE + '/wp-admin/post.php', crop: { x: 0, y: 0 } } },
+		// 3
+		{ layout: 'wide', bg: 'alt1',
+			title: 'Real dialogs. Real keyboard support.',
+			text: 'Focus moves into the dialog and stays there. Esc closes it and returns focus. Tabs, accordions and carousels follow the WAI-ARIA patterns.',
+			win: { src: 'modal', url: SITE + '/#interactive', crop: { x: 90, y: 150, w: 1260 } } },
+		// 4
+		{ layout: 'wide', bg: 'alt2',
+			title: 'Video and maps, private until clicked.',
+			text: 'Video Popup and Google Map show a local preview. Nothing contacts YouTube or Google until a visitor asks, and no API key is needed.',
+			win: { src: 'media', url: SITE + '/#media', crop: { x: 0, y: 360 } } },
+		// 5
+		{ layout: 'wide', dark: true,
+			title: 'Ready for every screen.',
+			text: 'Set sizes and spacing per device. Every block stacks cleanly on a phone.',
+			phones: [ { src: 'm-hero', left: 230, top: 300 }, { src: 'm-tabs', left: 630, top: 300 }, { src: 'm-pricing', left: 1030, top: 300 } ] },
+		// 6
+		{ layout: 'wide', bg: 'soft',
+			title: 'Before / After, with the arrow keys too.',
+			text: 'The comparison slider is a real range input, so it works with a mouse, a finger, a keyboard and a screen reader.',
+			win: { src: 'beforeafter', url: SITE + '/#media', crop: { x: 0, y: 385 } } },
+		// 7
+		{ layout: 'split', bg: 'alt1',
+			title: 'A carousel for any block.',
+			text: 'Slides takes images, testimonials or any other blocks. Swipe, use the arrows, or Tab to the dots.',
+			win: { src: 'slides', url: SITE + '/#media', crop: { x: 110, y: 320, w: 1220 }, left: 640, top: 110, width: 864, height: 320 },
+			cards: [ { src: 'testimonials', crop: { x: 120, y: 350, w: 1200, h: 330 }, left: 600, top: 540, width: 900 } ] },
+		// 8
+		{ layout: 'wide', bg: 'alt2',
+			title: 'Pricing tables, monthly or yearly.',
+			text: 'Plan cards, a featured plan and a launch countdown. The plans shown are samples.',
+			win: { src: 'pricing', url: SITE + '/#pricing', crop: { x: 0, y: 400 } } },
+		// 9
+		{ layout: 'wide', dark: true,
+			title: 'Comparison tables that never rely on colour alone.',
+			text: 'Ticks and crosses carry text for screen readers, with a highlighted column for the plan you recommend.',
+			win: { src: 'compare', url: SITE + '/#pricing', crop: { x: 160, y: 270, w: 1120 } } },
+		// 10
+		{ layout: 'wide', bg: 'soft',
+			title: 'Your posts, presented beautifully.',
+			text: 'Post Grid shows posts as a grid, masonry or carousel. Taxonomy turns categories into cards. Both stay up to date on their own.',
+			win: { src: 'posts', url: SITE + '/#blocks', crop: { x: 0, y: 330 } } },
+		// 11
+		{ layout: 'wide', bg: 'alt1',
+			title: 'Let visitors find what they need.',
+			text: 'Post Filter searches as you type and filters by category. Results update in place, and the count is announced to screen readers.',
+			win: { src: 'filter', url: SITE + '/#blocks', crop: { x: 110, y: 320, w: 1220 } } },
+		// 12
+		{ layout: 'wide', dark: true, bg: 'alt4',
+			title: 'Tables people can sort and search.',
+			text: 'Data Table adds sortable columns, live search, a sticky header and stacking on small screens.',
+			win: { src: 'datatable', url: SITE + '/#blocks', crop: { x: 0, y: 300 } } },
+		// 13
+		{ layout: 'split', bg: 'soft',
+			title: 'Accordions and tabs that just work.',
+			text: 'FAQ questions are real buttons that report whether they are open, with optional FAQ schema. Tabs need one Tab stop and the arrow keys.',
+			win: { src: 'faq', url: SITE + '/#faq', crop: { x: 290, y: 250, w: 860 }, left: 660, top: 96, width: 844 },
+			cards: [ { src: 'tabs', crop: { x: 660, y: 190, w: 640, h: 180 }, left: 620, top: 700, width: 820 } ] },
+		// 14
+		{ layout: 'split', bg: 'alt2',
+			title: 'Introduce your team. Show your progress.',
+			text: 'Team Member cards with labelled social links, progress bars that screen readers announce, and a timeline of milestones.',
+			win: { src: 'team', url: SITE + '/#features', crop: { x: 110, y: 395, w: 1220 }, left: 640, top: 110, width: 864, height: 290 },
+			cards: [ { src: 'progress', crop: { x: 110, y: 251, w: 1120, h: 440 }, left: 600, top: 470, width: 880 } ] },
+		// 15
+		{ layout: 'wide', dark: true,
+			title: 'All 29 blocks in one place.',
+			text: 'Find every block under Etu Blocks in the inserter, or type / and its name.',
+			win: { src: 'inserter', url: SITE + '/wp-admin/post.php', crop: { x: 0, y: 0 } } },
+		// 16
+		{ layout: 'wide', bg: 'alt1',
+			title: 'Turn off any block you do not need.',
+			text: 'A dashboard with search, filters, usage counts and a light or dark theme. A block that is turned off loads nothing.',
+			win: { src: 'dash-dark', url: SITE + '/wp-admin/admin.php?page=etu-blocks', crop: { x: 0, y: 0 } } },
+	];
+
+	// A view of a capture: the crop's left and top edge, scaled to fill width.
+	function view( RAW, src, crop, width, height ) {
+		const [ rw, rh ] = RAW[ src ];
+		const cw = crop.w || rw - crop.x;
+		const k = width / cw;
+		const el = document.createElement( 'div' );
+		el.className = 'view';
+		el.style.width = width + 'px';
+		el.style.height = ( height || Math.round( ( rh - crop.y ) * k ) ) + 'px';
+		const img = document.createElement( 'img' );
+		img.src = SRC + src + '.png';
+		img.alt = '';
+		img.style.width = rw * k + 'px';
+		img.style.left = -crop.x * k + 'px';
+		img.style.top = -crop.y * k + 'px';
+		el.appendChild( img );
+		return el;
+	}
+
+	// The size of each capture, read from the file, in CSS pixels.
+	function sizes( shot ) {
+		const srcs = new Set( [ shot.win && shot.win.src, ...( shot.phones || [] ).map( ( p ) => p.src ), ...( shot.cards || [] ).map( ( c ) => c.src ) ].filter( Boolean ) );
+		return Promise.all( [ ...srcs ].map( ( src ) => new Promise( ( resolve ) => {
+			const img = new Image();
+			img.onload = () => resolve( [ src, [ img.naturalWidth / SCALE, img.naturalHeight / SCALE ] ] );
+			img.onerror = () => { console.error( 'missing capture', SRC + src + '.png' ); resolve( [ src, [ 1440, 1000 ] ] ); };
+			img.src = SRC + src + '.png';
+		} ) ) ).then( Object.fromEntries );
+	}
+
+	( async () => {
+		const n = Math.max( 1, Math.min( SHOTS.length, parseInt( location.hash.slice( 1 ), 10 ) || 1 ) );
+		const shot = SHOTS[ n - 1 ];
+		document.body.classList.add( shot.layout );
+		if ( shot.dark ) document.body.classList.add( 'dark' );
+		if ( shot.bg ) document.body.style.setProperty( '--bg', `var(--${ shot.bg })` );
+		const [ line1, line2 ] = shot.title.split( '|' );
+		const h1 = document.querySelector( '.words h1' );
+		h1.textContent = line1;
+		if ( line2 ) {
+			const hl = document.createElement( 'span' );
+			hl.className = 'hl';
+			hl.textContent = line2;
+			h1.appendChild( hl );
+		}
+		document.querySelector( '.words p' ).textContent = shot.text;
+
+		// The window's top depends on how tall the words set, so wait for the fonts.
+		const [ RAW ] = await Promise.all( [ sizes( shot ), document.fonts.ready ] );
+
+		if ( shot.win ) {
+			const w = shot.win;
+			const wide = shot.layout === 'wide';
+			const left = wide ? 96 : w.left;
+			const words = document.querySelector( '.words' ).getBoundingClientRect();
+			const top = wide ? Math.max( 262, Math.round( words.bottom + 34 ) ) : w.top;
+			const width = wide ? 1408 : w.width;
+			const win = document.createElement( 'div' );
+			win.className = 'win';
+			Object.assign( win.style, { left: left + 'px', top: top + 'px', width: width + 'px' } );
+			win.innerHTML = '<div class="win__bar"><span class="win__url"></span></div>';
+			win.querySelector( '.win__url' ).textContent = w.url;
+			// Tall enough to run off the bottom edge, unless a height is given:
+			// then the window floats, with all four corners rounded.
+			if ( w.height ) win.style.borderRadius = '16px';
+			win.appendChild( view( RAW, w.src, w.crop, width, w.height || 1000 - top - 46 + 40 ) );
+			document.body.appendChild( win );
+		}
+
+		( shot.cards || [] ).forEach( ( c ) => {
+			const k = c.width / c.crop.w;
+			const card = view( RAW, c.src, c.crop, c.width, Math.round( c.crop.h * k ) );
+			card.classList.add( 'card' );
+			Object.assign( card.style, { position: 'absolute', left: c.left + 'px', top: c.top + 'px' } );
+			document.body.appendChild( card );
+		} );
+
+		( shot.phones || [] ).forEach( ( p ) => {
+			const phone = document.createElement( 'div' );
+			phone.className = 'phone';
+			Object.assign( phone.style, { left: p.left + 'px', top: p.top + 'px' } );
+			phone.appendChild( view( RAW, p.src, { x: 0, y: 0 }, 316, 684 ) );
+			document.body.appendChild( phone );
+		} );
+
+		await Promise.all( [ ...document.images ].map( ( i ) => i.decode().catch( () => {} ) ) );
+		window.__ready = true;
+	} )();
+</script>
+</body>
+</html>

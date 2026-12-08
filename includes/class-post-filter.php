@@ -287,12 +287,30 @@ final class Post_Filter {
 
 		return new \WP_REST_Response(
 			array(
-				'html'  => $html,
-				'page'  => $page,
-				'pages' => (int) $query->max_num_pages,
-				'total' => (int) $query->found_posts,
+				'html'   => $html,
+				'page'   => $page,
+				'pages'  => (int) $query->max_num_pages,
+				'total'  => (int) $query->found_posts,
+				'status' => self::status_text( (int) $query->found_posts ),
 			),
 			200
+		);
+	}
+
+	/**
+	 * The results count announced to screen readers, e.g. "1 result", "6 results".
+	 *
+	 * Worded on the server with _n() so every language gets its own plural
+	 * forms; the front end shows this text as it is.
+	 *
+	 * @param int $found Number of matching posts.
+	 * @return string
+	 */
+	public static function status_text( int $found ): string {
+		return sprintf(
+			/* translators: %s: number of matching posts. */
+			_n( '%s result', '%s results', $found, 'etu-blocks' ),
+			number_format_i18n( $found )
 		);
 	}
 }
