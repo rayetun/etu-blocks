@@ -52,6 +52,9 @@
 	&__media {
 		display: block;
 		aspect-ratio: 16 / 10;
+		// Without this a taller image overrides aspect-ratio (min-height: auto)
+		// and cards in a row end up different heights.
+		overflow: hidden;
 		background: var(--etu-surface-hover, #eef2f7);
 	}
 

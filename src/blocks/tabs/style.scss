@@ -96,7 +96,9 @@
 
 	/* ---- Preset: Pill ---- */
 	&--preset-pill &__list {
-		display: inline-flex;
+		display: flex;
+		width: fit-content;
+		max-width: 100%;
 		gap: 4px;
 		padding: 5px;
 		border-radius: 999px;
@@ -106,6 +108,23 @@
 	&--preset-pill &__tab {
 		padding: 8px 18px;
 		border-radius: 999px;
+	}
+
+	&--preset-pill.etu-tabs--align-center &__list {
+		margin-inline: auto;
+	}
+
+	&--preset-pill.etu-tabs--align-right &__list {
+		margin-left: auto;
+	}
+
+	&--preset-pill.etu-tabs--align-justify &__list {
+		width: 100%;
+	}
+
+	&--preset-pill.etu-tabs--align-justify &__tab {
+		flex: 1 1 auto;
+		justify-content: center;
 	}
 
 	&--preset-pill &__tab[aria-selected="true"] {

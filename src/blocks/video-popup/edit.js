@@ -3,7 +3,7 @@
  *
  * Shows the poster facade (thumbnail + play badge + optional title) exactly as it
  * renders on the front end; the dialog itself is front-end-only. When no source is
- * set yet we show a setup panel. YouTube posters fall back to the video thumbnail.
+ * set yet we show a setup panel. Without a poster image the blank placeholder shows.
  */
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
@@ -58,16 +58,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		}
 	}, [ blockId, clientId, setAttributes ] );
 
-	const ytId = videoType === 'youtube' ? parseId( videoUrl, 'youtube' ) : '';
 	const hasSource =
 		videoType === 'self'
 			? !! ( videoFile && videoFile.url )
 			: !! parseId( videoUrl, videoType );
 
-	let posterUrl = posterImage && posterImage.url ? posterImage.url : '';
-	if ( ! posterUrl && ytId ) {
-		posterUrl = `https://i.ytimg.com/vi/${ ytId }/hqdefault.jpg`;
-	}
+	// Mirrors render.php: only a chosen poster, never a YouTube thumbnail, so
+	// the editor shows exactly what visitors get (no request to Google).
+	const posterUrl = posterImage && posterImage.url ? posterImage.url : '';
 
 	const blockProps = useBlockProps( {
 		className: `etu-video-popup etu-video-popup--ar-${ aspectRatio } etu-video-popup--${ videoType } etu-video-popup--editor ${

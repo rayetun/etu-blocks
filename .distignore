@@ -20,6 +20,7 @@ README.md
 .eslintrc
 .stylelintrc
 /node_modules
+/tools
 /.wordpress-org
 package-lock.json
 composer.json

@@ -46,7 +46,7 @@
 		width: 36px;
 		height: 36px;
 		border-radius: 50%;
-		color: var(--etu-text-muted, #64748b);
+		color: var(--etu-team-social, var(--etu-text-muted, #64748b));
 		background: var(--etu-surface-hover, #f1f5f9);
 		transition: color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
 	}
@@ -198,7 +198,7 @@
 	}
 
 	&--preset-overlay .etu-team-member__social {
-		color: #fff;
+		color: var(--etu-team-social, #fff);
 		background: rgba(255, 255, 255, 0.2);
 	}
 

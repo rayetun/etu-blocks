@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Etu Blocks – Accessible Blocks & Page Builder for the Block Editor
  * Description:       Build pages everyone can use. Accessible, interactive page builder blocks for the block editor, built to WCAG 2.2 AA.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.7
  * Requires PHP:      7.4
  * Author:            Etu
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ETUBLOCKS_VERSION', '1.0.1' );
+define( 'ETUBLOCKS_VERSION', '1.0.2' );
 define( 'ETUBLOCKS_FILE', __FILE__ );
 define( 'ETUBLOCKS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ETUBLOCKS_URL', plugin_dir_url( __FILE__ ) );

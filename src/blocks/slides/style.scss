@@ -213,6 +213,17 @@
 	min-width: 0;
 }
 
+/* A slide holding one block (a card, a testimonial) stretches it to the slide's
+   height, so cards in a row line up. Slides with several blocks keep normal flow. */
+.etu-slide:has(> :only-child) {
+	display: flex;
+	flex-direction: column;
+}
+
+.etu-slide > :only-child {
+	flex: 1 1 auto;
+}
+
 .etu-slide > :first-child {
 	margin-top: 0;
 }

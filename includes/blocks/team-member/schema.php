@@ -93,7 +93,9 @@ return array(
 					'key'   => 'socialColor',
 					'type'  => 'color',
 					'label' => __( 'Social icon colour', 'etu-blocks' ),
-					'css'   => array( 'selector' => '.etu-team-member__social', 'property' => 'color' ),
+					// A variable, not `color` on the icon: a scoped `color` rule outranks
+					// the stylesheet's :hover state and the Overlay preset's white icons.
+					'css'   => array( 'selector' => '', 'property' => '--etu-team-social' ),
 				),
 			),
 		),

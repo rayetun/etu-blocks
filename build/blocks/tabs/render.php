@@ -65,6 +65,13 @@ $generated_css = \Etublocks\CSS_Generator::for_block( 'etu/tabs', $attributes, $
 
 $classes = array( 'etu-tabs', 'etu-tabs--preset-' . $preset, 'etu-tabs-' . $block_id );
 
+// The Pill bar hugs its tabs, so justify-content inside it has nothing to move.
+// An alignment class lets the stylesheet position the bar itself.
+$tab_align = (string) ( $attributes['tabAlign'] ?? '' );
+if ( in_array( $tab_align, array( 'center', 'right', 'justify' ), true ) ) {
+	$classes[] = 'etu-tabs--align-' . $tab_align;
+}
+
 $wrapper_attributes = get_block_wrapper_attributes( array( 'class' => implode( ' ', $classes ) ) );
 $wrapper_context    = wp_interactivity_data_wp_context(
 	array(

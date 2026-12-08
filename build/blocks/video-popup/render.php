@@ -71,7 +71,6 @@ if ( 'self' === $type ) {
 			$args['autoplay'] = '1';
 		}
 		$embed_url  = add_query_arg( $args, 'https://www.youtube-nocookie.com/embed/' . rawurlencode( $id ) );
-		$poster_url = 'https://i.ytimg.com/vi/' . rawurlencode( $id ) . '/hqdefault.jpg';
 	} else {
 		$args = array( 'dnt' => '1' );
 		if ( $autoplay ) {
@@ -85,7 +84,9 @@ if ( '' === $embed_url ) {
 	return; // Nothing to play.
 }
 
-// A custom poster always wins; otherwise use the YouTube thumbnail if we have one.
+// Only a poster the site owner chose. No automatic YouTube thumbnail: fetching it
+// from i.ytimg.com would contact Google on page view, before the visitor opts in.
+// Without a poster the branded blank placeholder is shown.
 $poster = is_array( $attributes['posterImage'] ?? null ) ? $attributes['posterImage'] : array();
 if ( isset( $poster['url'] ) && '' !== trim( (string) $poster['url'] ) ) {
 	$poster_url = esc_url_raw( (string) $poster['url'] );

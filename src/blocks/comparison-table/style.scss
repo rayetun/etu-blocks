@@ -9,6 +9,10 @@
 	--etu-ct-accent: var(--etu-accent, #635bff);
 
 	&__scroll {
+		// Containing block for the cells' absolutely positioned screen-reader
+		// text. Without it they escape the scroller and widen the whole page
+		// on phones.
+		position: relative;
 		overflow-x: auto;
 		-webkit-overflow-scrolling: touch;
 		padding: 6px;
@@ -118,7 +122,8 @@
 	}
 
 	&__mark--no {
-		color: var(--etu-border-strong, #cbd5e1);
+		// Muted, but still 3:1+ against white and striped rows (WCAG 1.4.11).
+		color: #7c8799;
 	}
 
 	&__dash {

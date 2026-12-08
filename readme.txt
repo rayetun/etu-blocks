@@ -5,7 +5,7 @@ Tags:              page builder, blocks, gutenberg blocks, block editor, accessi
 Requires at least: 6.7
 Tested up to:      7.1
 Requires PHP:      7.4
-Stable tag:        1.0.1
+Stable tag:        1.0.2
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,8 @@ Build pages everyone can use. Accessible, interactive page builder blocks for th
 🧱 **Etu Blocks is an accessible page builder block library for the WordPress editor — and all of it is free.**
 
 Build landing pages, pricing pages, FAQs, team sections and comparison tables with 29 blocks that live inside the block editor itself — no separate page-builder interface, no shortcodes, no lock-in. What you build stays native blocks.
+
+👉 **[See the live demo](https://etu-blocks.rayetun.com/)**: a complete landing page built only with Etu Blocks. Try it with your keyboard, or resize it to phone width.
 
 **1. Accessible by construction.** Every interactive block is built keyboard-operable and screen-reader-correct *from the first line of code*, against **WCAG 2.2 Level AA** — real dialog semantics, real range inputs, real focus management, real ARIA state that can't drift from what you see. Accessibility is a merge gate, not a polish pass.
 
@@ -156,6 +158,24 @@ Post in the [WordPress.org support forum](https://wordpress.org/support/plugin/e
 
 == Changelog ==
 
+= 1.0.2 =
+
+Fixes found while building the new Live Preview demo. Accessibility, privacy and layout fixes; no new settings.
+
+* Fix: Comparison Table no longer makes the whole page scroll sideways on phones.
+* Fix: Banner eyebrow text now meets WCAG 1.4.3 contrast on dark and light backgrounds (it is tinted toward the text colour).
+* Fix: Comparison Table "not included" mark now meets WCAG 1.4.11 contrast (3:1).
+* Fix: Social Share brand colours for Facebook, Reddit, WhatsApp and Telegram now meet WCAG 1.4.3 contrast (4.5:1) with white labels.
+* Fix: Video Popup no longer loads a YouTube thumbnail from i.ytimg.com on page view. Nothing is requested from YouTube until the visitor presses play. Set a poster image to show artwork before playback.
+* Fix: Data Table sticky header now works. Long tables scroll inside their box with the header in view.
+* Fix: Team Member hover state now works when a social icon colour is set, and the Overlay preset keeps its white icons.
+* Fix: Tabs alignment now works with the Pill preset.
+* Fix: Taxonomy grid cards stay the same height when term images have different shapes.
+* Fix: Slides now stretch a single card to the full slide height, so cards in a row line up.
+* Fix: Post Filter card titles are bold, matching Post Grid.
+* Fix: Table of Contents toggle no longer shows a focus outline after a mouse click (keyboard focus ring unchanged).
+* Docs: Added a link to the live demo site.
+
 = 1.0.1 =
 
 Listing and metadata update. No changes to block behaviour, markup or output.
@@ -181,6 +201,9 @@ Initial release. 29 accessible blocks, powered by the WordPress Interactivity AP
 * New: Privacy-first facades for Google Maps and Video Popup — no third-party request until the visitor opts in.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Accessibility, privacy and layout fixes. Video Popup no longer fetches YouTube thumbnails before play: add a poster image if you relied on them.
 
 = 1.0.1 =
 Listing and metadata update only — no changes to blocks or output.

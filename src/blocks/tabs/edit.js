@@ -15,7 +15,7 @@ import EtuBlockStyle from '../../shared/inspector/EtuBlockStyle';
 import './editor.scss';
 
 export default function Edit( { attributes, setAttributes, clientId } ) {
-	const { tabs, preset, blockId } = attributes;
+	const { tabs, preset, blockId, tabAlign } = attributes;
 	const [ active, setActive ] = useState( 0 );
 
 	// Stable per-instance id for CSS scoping.
@@ -26,7 +26,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	}, [ blockId, clientId, setAttributes ] );
 
 	const blockProps = useBlockProps( {
-		className: `etu-tabs etu-tabs--preset-${ preset } ${ blockId ? `etu-tabs-${ blockId }` : '' } etu-tabs--editor`,
+		className: `etu-tabs etu-tabs--preset-${ preset } ${ blockId ? `etu-tabs-${ blockId }` : '' } ${
+			[ 'center', 'right', 'justify' ].includes( tabAlign )
+				? `etu-tabs--align-${ tabAlign }`
+				: ''
+		} etu-tabs--editor`,
 	} );
 
 	const current = Math.min( active, tabs.length - 1 );

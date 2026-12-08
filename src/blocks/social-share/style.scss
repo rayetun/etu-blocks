@@ -6,14 +6,17 @@
  */
 @use "../../shared/styles/tokens";
 
+// Brand hues, darkened where needed so white labels meet WCAG 1.4.3 (4.5:1)
+// and outline text stays readable: Facebook uses Meta's current #0866ff; Reddit,
+// WhatsApp and Telegram use deeper shades of their brand colours.
 $etu-ss-brands: (
-	facebook: #1877f2,
+	facebook: #0866ff,
 	x: #000000,
 	linkedin: #0a66c2,
 	pinterest: #e60023,
-	reddit: #ff4500,
-	whatsapp: #25d366,
-	telegram: #229ed9,
+	reddit: #d93900,
+	whatsapp: #0f7a63,
+	telegram: #1a73a8,
 	email: #64748b,
 	copy: #64748b,
 	native: #635bff,
