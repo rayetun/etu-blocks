@@ -58,7 +58,9 @@ $blueprint = array(
 		),
 		array(
 			'step' => 'runPHP',
-			'code' => file_get_contents( $seed ),
+			// Comments and indentation stripped: WordPress.org silently skips a
+			// blueprint over 100 KB. Strings, nowdocs included, are kept as is.
+			'code' => php_strip_whitespace( $seed ),
 		),
 	),
 );
@@ -69,5 +71,15 @@ if ( false === $json ) {
 	exit( 1 );
 }
 
+// The directory's importer skips any blueprint over 100 KB without an error,
+// and the Live Preview then reports "Missing or invalid blueprint.json file".
+// (wordpress.org plugin-directory/cli/class-import.php, $asset_limits.)
+$limit = 100 * 1024;
+$size  = strlen( $json ) + 1;
+if ( $size > $limit ) {
+	fwrite( STDERR, sprintf( "Blueprint is %d bytes, over WordPress.org's %d-byte limit. Not written.\n", $size, $limit ) );
+	exit( 1 );
+}
+
 file_put_contents( $out, $json . "\n" );
-printf( "Wrote %s (%d bytes)\n", $out, strlen( $json ) );
+printf( "Wrote %s (%d bytes, %d%% of the 100 KB limit)\n", $out, $size, round( 100 * $size / $limit ) );
