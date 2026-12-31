@@ -1,7 +1,7 @@
 === Etu Blocks – Accessible Blocks & Page Builder for the Block Editor ===
 Contributors:      rayetun
 Donate link:       https://wise.com/pay/me/mdrayhanu2
-Tags:              page builder, blocks, gutenberg blocks, block editor, accessibility
+Tags:              accessible blocks, accessible accordion, faq schema, gutenberg blocks, block editor
 Requires at least: 6.7
 Tested up to:      7.1
 Requires PHP:      7.4
